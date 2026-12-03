@@ -27,7 +27,9 @@ import javax.swing.table.DefaultTableModel;
 public class ItemBrowsing extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ItemBrowsing.class.getName());
+    // OOP [Encapsulation & Classes/Objects]: Private reference to shared MarketplaceManager
     private final MarketplaceManager manager = MarketplaceManager.getInstance();
+    // OOP [Polymorphism]: Stores AcademicItem, ElectronicsItem, and LifestyleItem under superclass reference
     private ArrayList<MarketplaceItem> displayedItems = new ArrayList<>();
 
     /**
@@ -141,6 +143,7 @@ public class ItemBrowsing extends javax.swing.JFrame {
                 int row = jTable1.rowAtPoint(e.getPoint());
                 if (row >= 0 && row < displayedItems.size()) {
                     MarketplaceItem hovered = displayedItems.get(row);
+                    // OOP [Abstraction & Polymorphism]: Invokes overridden getEntitySummary() and getters
                     jTable1.setToolTipText(hovered.getEntitySummary()
                             + " | Condition: " + hovered.getCondition()
                             + " | Seller: " + hovered.getSellerName());
@@ -225,6 +228,7 @@ public class ItemBrowsing extends javax.swing.JFrame {
             return;
         }
         int inCart = manager.getCartQuantityForItem(item.getId());
+        // OOP [Overloaded Method & Dynamic Binding]: Calls formatDetails(false) on subclass instance
         String details = item.formatDetails(false);
         if (inCart > 0) {
             details += "In Your Cart : " + inCart + " unit(s)\n";
@@ -280,10 +284,12 @@ public class ItemBrowsing extends javax.swing.JFrame {
             return;
         }
         try {
+            // OOP [Overloaded Method]: Standard-price addToCart(item, qty)
             manager.addToCart(item, qty);
             btnCart.setToolTipText("View Shopping Cart (" + manager.getTotalCartUnits() + " item unit(s))");
             displaySelectedItemDetails();
 
+            // OOP [Overloaded Method & Dynamic Binding]: Subclass bundle discount resolved at runtime
             double lineGross = item.calculateSubtotal(qty);
             double bundleDisc = item.calculateItemDiscount(qty);
             String msg = String.format(

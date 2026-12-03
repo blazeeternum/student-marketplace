@@ -1,6 +1,7 @@
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  */
+// OOP [Encapsulation - Package]: Organises all domain, manager, and GUI classes into one package.
 package com.mycompany.studentmarketplace;
 
 import java.awt.Color;
@@ -183,7 +184,8 @@ public class StudentMarketPlace {
     // =========================================================================
 
     /**
-     * Interface defining discount calculation behavior for marketplace items.
+     * OOP [Abstraction - Interface]: Defines pricing/discount contract implemented
+     * by MarketplaceItem and customized by subclasses via dynamic binding.
      */
     public interface Discountable {
         /**
@@ -203,12 +205,15 @@ public class StudentMarketPlace {
     }
 
     /**
-     * Abstract base class representing any identifiable marketplace entity.
+     * OOP [Abstraction - Abstract Class & Encapsulation]: Base abstract class
+     * holding private identity fields, a protected constructor, and abstract getEntitySummary().
      */
     public static abstract class MarketplaceEntity {
+        // OOP [Encapsulation]: Private fields accessed only through public getters.
         private final String id;
         private final LocalDateTime createdAt;
 
+        // OOP [Encapsulation - Protected Access]: Accessible to subclasses and same package.
         protected MarketplaceEntity(String id) {
             if (id == null || id.trim().isEmpty()) {
                 throw new IllegalArgumentException("Entity ID cannot be blank.");
@@ -226,7 +231,7 @@ public class StudentMarketPlace {
         }
 
         /**
-         * Returns a concise summary string for this entity.
+         * OOP [Abstraction]: Abstract method implemented polymorphically by subclasses.
          *
          * @return formatted entity summary
          */
@@ -234,10 +239,12 @@ public class StudentMarketPlace {
     }
 
     /**
-     * Superclass representing a marketplace item listing with full encapsulation,
-     * overloaded pricing/formatting methods, and discountable behavior.
+     * OOP [Inheritance - Superclass & Encapsulation]: Superclass extending abstract
+     * MarketplaceEntity and implementing Discountable, with private fields,
+     * overloaded constructors/methods, and protected helper methods.
      */
     public static class MarketplaceItem extends MarketplaceEntity implements Discountable {
+        // OOP [Encapsulation]: Private item fields protected by validated setters.
         private String name;
         private String category;
         private String sellerName;
@@ -248,7 +255,8 @@ public class StudentMarketPlace {
         private int stock;
 
         /**
-         * Full constructor initializing all item properties.
+         * OOP [Classes & Objects - Constructor + super]: Initializes all item properties
+         * and delegates ID/timestamp initialization to superclass MarketplaceEntity.
          */
         public MarketplaceItem(
                 String id,
@@ -260,7 +268,7 @@ public class StudentMarketPlace {
                 double price,
                 double minimumPrice,
                 int stock) {
-            super(id);
+            super(id); // OOP [Inheritance - super]: Invoke abstract superclass constructor
             setName(name);
             setCategory(category);
             setSellerName(sellerName);
@@ -272,7 +280,7 @@ public class StudentMarketPlace {
         }
 
         /**
-         * Overloaded constructor defaulting condition to "Good".
+         * OOP [Classes & Objects - Overloaded Constructor]: Defaults condition to "Good".
          */
         public MarketplaceItem(
                 String id,
@@ -381,12 +389,14 @@ public class StudentMarketPlace {
             this.stock -= quantity;
         }
 
+        // OOP [Encapsulation - Protected Access]: Currency rounding helper for subclasses.
         protected double roundCurrency(double amount) {
             return Math.round(amount * 100.0) / 100.0;
         }
 
         /**
-         * Calculates line subtotal using the item's standard listed price.
+         * OOP [Classes & Objects - Overloaded Method #1]: Calculates line subtotal
+         * using the item's standard listed price.
          *
          * @param quantity number of units
          * @return gross subtotal in RM
@@ -396,7 +406,8 @@ public class StudentMarketPlace {
         }
 
         /**
-         * Overloaded method: calculates line subtotal using a custom (negotiated) unit price.
+         * OOP [Classes & Objects - Overloaded Method #2]: Calculates line subtotal
+         * using a custom (negotiated deal) unit price.
          *
          * @param quantity number of units
          * @param customUnitPrice agreed deal price per unit
@@ -406,18 +417,21 @@ public class StudentMarketPlace {
             return roundCurrency(customUnitPrice * Math.max(0, quantity));
         }
 
+        // OOP [Polymorphism - Interface Implementation]: Default rule overridden by subclasses.
         @Override
         public double calculateItemDiscount(int quantity) {
             return 0.0;
         }
 
+        // OOP [Polymorphism - Interface Implementation]: Default label overridden by subclasses.
         @Override
         public String getDiscountPolicyLabel() {
             return "Standard Marketplace Pricing";
         }
 
         /**
-         * Formats detailed information for buyers (hiding private minimum price).
+         * OOP [Classes & Objects - Overloaded Method #1]: Formats buyer details
+         * while hiding private minimum price.
          *
          * @return formatted item details
          */
@@ -426,8 +440,8 @@ public class StudentMarketPlace {
         }
 
         /**
-         * Overloaded method: formats detailed item information, optionally including
-         * the seller's private minimum price.
+         * OOP [Classes & Objects - Overloaded Method #2]: Formats item details,
+         * optionally showing the seller's private minimum price.
          *
          * @param includePrivateMinPrice true to include seller minimum price
          * @return formatted item details
@@ -449,6 +463,7 @@ public class StudentMarketPlace {
             return sb.toString();
         }
 
+        // OOP [Inheritance - Method Overriding]: Implements abstract MarketplaceEntity.getEntitySummary().
         @Override
         public String getEntitySummary() {
             return String.format("[%s] %s (%s) - RM %.2f | Stock: %d",
@@ -457,7 +472,8 @@ public class StudentMarketPlace {
     }
 
     /**
-     * Subclass 1: Academic materials (Books, Stationary) with 10% bundle discount for 2+ units.
+     * OOP [Inheritance - Subclass 1]: Academic materials (Books, Stationary) extending
+     * MarketplaceItem with a 10% bundle discount for 2+ units.
      */
     public static class AcademicItem extends MarketplaceItem {
         public AcademicItem(
@@ -470,9 +486,11 @@ public class StudentMarketPlace {
                 double price,
                 double minimumPrice,
                 int stock) {
+            // OOP [Inheritance - super]: Chain to superclass MarketplaceItem constructor
             super(id, name, category, sellerName, condition, description, price, minimumPrice, stock);
         }
 
+        // OOP [Inheritance - Method Overriding + super + Dynamic Binding]: 10% off 2+ units
         @Override
         public double calculateItemDiscount(int quantity) {
             if (quantity >= 2) {
@@ -481,11 +499,13 @@ public class StudentMarketPlace {
             return super.calculateItemDiscount(quantity);
         }
 
+        // OOP [Inheritance - Method Overriding]: Subclass-specific policy label
         @Override
         public String getDiscountPolicyLabel() {
             return "Academic Bundle: 10% off (2+ units)";
         }
 
+        // OOP [Inheritance - Method Overriding + super]: Extends superclass formatDetails()
         @Override
         public String formatDetails(boolean includePrivateMinPrice) {
             return super.formatDetails(includePrivateMinPrice)
@@ -494,7 +514,8 @@ public class StudentMarketPlace {
     }
 
     /**
-     * Subclass 2: Electronics & gadgets with 8% tech bundle discount for 2+ units.
+     * OOP [Inheritance - Subclass 2]: Electronics & gadgets extending MarketplaceItem
+     * with an 8% tech bundle discount for 2+ units.
      */
     public static class ElectronicsItem extends MarketplaceItem {
         public ElectronicsItem(
@@ -507,9 +528,11 @@ public class StudentMarketPlace {
                 double price,
                 double minimumPrice,
                 int stock) {
+            // OOP [Inheritance - super]: Chain to superclass MarketplaceItem constructor
             super(id, name, category, sellerName, condition, description, price, minimumPrice, stock);
         }
 
+        // OOP [Inheritance - Method Overriding + super + Dynamic Binding]: 8% off 2+ units
         @Override
         public double calculateItemDiscount(int quantity) {
             if (quantity >= 2) {
@@ -518,11 +541,13 @@ public class StudentMarketPlace {
             return super.calculateItemDiscount(quantity);
         }
 
+        // OOP [Inheritance - Method Overriding]: Subclass-specific policy label
         @Override
         public String getDiscountPolicyLabel() {
             return "Tech Bundle: 8% off (2+ units)";
         }
 
+        // OOP [Inheritance - Method Overriding + super]: Extends superclass formatDetails()
         @Override
         public String formatDetails(boolean includePrivateMinPrice) {
             return super.formatDetails(includePrivateMinPrice)
@@ -531,7 +556,8 @@ public class StudentMarketPlace {
     }
 
     /**
-     * Subclass 3: Campus lifestyle & sports gear with tiered multi-unit bundle discounts.
+     * OOP [Inheritance - Subclass 3]: Campus lifestyle & sports gear extending
+     * MarketplaceItem with tiered multi-unit bundle discounts (5% for 2, 12% for 3+).
      */
     public static class LifestyleItem extends MarketplaceItem {
         public LifestyleItem(
@@ -544,9 +570,11 @@ public class StudentMarketPlace {
                 double price,
                 double minimumPrice,
                 int stock) {
+            // OOP [Inheritance - super]: Chain to superclass MarketplaceItem constructor
             super(id, name, category, sellerName, condition, description, price, minimumPrice, stock);
         }
 
+        // OOP [Inheritance - Method Overriding + super + Dynamic Binding]: Tiered gear discount
         @Override
         public double calculateItemDiscount(int quantity) {
             if (quantity >= 3) {
@@ -558,11 +586,13 @@ public class StudentMarketPlace {
             return super.calculateItemDiscount(quantity);
         }
 
+        // OOP [Inheritance - Method Overriding]: Subclass-specific policy label
         @Override
         public String getDiscountPolicyLabel() {
             return "Gear Bundle: 5% off (2 units), 12% off (3+ units)";
         }
 
+        // OOP [Inheritance - Method Overriding + super]: Extends superclass formatDetails()
         @Override
         public String formatDetails(boolean includePrivateMinPrice) {
             return super.formatDetails(includePrivateMinPrice)
@@ -571,30 +601,32 @@ public class StudentMarketPlace {
     }
 
     /**
-     * Represents a single line inside the shopping cart.
+     * OOP [Classes & Objects / Inheritance / Encapsulation]: Represents a single
+     * shopping cart line with overloaded constructors and polymorphic discount lookup.
      */
     public static class CartItem extends MarketplaceEntity {
+        // OOP [Encapsulation]: Private cart line fields
         private final MarketplaceItem item;
         private int quantity;
         private final double unitPrice;
         private final boolean negotiated;
 
         /**
-         * Constructor for a standard-price cart line.
+         * OOP [Classes & Objects - Overloaded Constructor #1]: Standard-price cart line.
          */
         public CartItem(String id, MarketplaceItem item, int quantity) {
             this(id, item, quantity, item.getPrice(), false);
         }
 
         /**
-         * Overloaded constructor for a negotiated-offer deal cart line.
+         * OOP [Classes & Objects - Overloaded Constructor #2]: Negotiated-offer deal line.
          */
         public CartItem(String id, MarketplaceItem item, int quantity, double negotiatedUnitPrice) {
             this(id, item, quantity, negotiatedUnitPrice, true);
         }
 
         private CartItem(String id, MarketplaceItem item, int quantity, double unitPrice, boolean negotiated) {
-            super(id);
+            super(id); // OOP [Inheritance - super]
             if (item == null) {
                 throw new IllegalArgumentException("Cart item cannot be null.");
             }
@@ -632,13 +664,14 @@ public class StudentMarketPlace {
         }
 
         public double getLineGross() {
+            // OOP [Classes & Objects - Overloaded Method]: Dispatches to custom or standard subtotal
             return negotiated
                     ? item.calculateSubtotal(quantity, unitPrice)
                     : item.calculateSubtotal(quantity);
         }
 
         public double getItemBundleDiscount() {
-            // Polymorphic dynamic dispatch to subclass discount rules on standard-price lines
+            // OOP [Polymorphism - Dynamic Binding]: Resolves subclass calculateItemDiscount() at runtime
             return negotiated ? 0.0 : item.calculateItemDiscount(quantity);
         }
 
@@ -662,7 +695,8 @@ public class StudentMarketPlace {
     }
 
     /**
-     * Represents a buyer's price negotiation offer on a marketplace item.
+     * OOP [Classes & Objects / Inheritance / Encapsulation]: Represents a buyer's
+     * negotiation offer on a MarketplaceItem, extending MarketplaceEntity.
      */
     public static class Offer extends MarketplaceEntity {
         public static final String STATUS_ACCEPTED = "Accepted";
@@ -734,7 +768,8 @@ public class StudentMarketPlace {
     }
 
     /**
-     * Value object containing calculated shopping cart totals and bundle discounts.
+     * OOP [Classes & Objects & Encapsulation]: Value object encapsulating calculated
+     * shopping cart totals and bundle discounts with private fields and public getters.
      */
     public static class BillingBreakdown {
         private final int lineCount;
@@ -803,7 +838,8 @@ public class StudentMarketPlace {
     }
 
     /**
-     * Represents a confirmed checkout order receipt.
+     * OOP [Classes & Objects / Inheritance / Encapsulation]: Represents a confirmed
+     * checkout order receipt extending MarketplaceEntity and overriding getEntitySummary().
      */
     public static class OrderReceipt extends MarketplaceEntity {
         private final String buyerName;
@@ -873,8 +909,8 @@ public class StudentMarketPlace {
     }
 
     /**
-     * Central in-memory data store and business logic manager shared across
-     * all five GUI screens.
+     * OOP [Classes & Objects / Encapsulation / Polymorphism]: Central in-memory manager
+     * encapsulating ArrayList collections and coordinating domain objects across screens.
      */
     public static class MarketplaceManager {
         private static final MarketplaceManager INSTANCE = new MarketplaceManager();
@@ -891,6 +927,7 @@ public class StudentMarketPlace {
             "Hostel Gate Security Post"
         };
 
+        // OOP [Encapsulation]: Private in-memory collections shared across all GUI frames
         private final ArrayList<MarketplaceItem> catalog = new ArrayList<>();
         private final ArrayList<MarketplaceItem> sessionListings = new ArrayList<>();
         private final ArrayList<Offer> offers = new ArrayList<>();
@@ -950,7 +987,8 @@ public class StudentMarketPlace {
         }
 
         /**
-         * Polymorphic factory method instantiating the appropriate MarketplaceItem subclass.
+         * OOP [Polymorphism - Dynamic Binding]: Factory method instantiating AcademicItem,
+         * ElectronicsItem, or LifestyleItem and returning them via superclass MarketplaceItem.
          */
         public MarketplaceItem createItemByCategory(
                 String id,
@@ -1112,14 +1150,16 @@ public class StudentMarketPlace {
         }
 
         /**
-         * Adds a regular-priced item to the cart, enforcing stock limits.
+         * OOP [Classes & Objects - Overloaded Method #1]: Adds a regular-priced item
+         * to the cart while enforcing stock limits.
          */
         public void addToCart(MarketplaceItem item, int quantity) {
             addToCartInternal(item, quantity, item.getPrice(), false);
         }
 
         /**
-         * Overloaded method: adds an item at a negotiated offer deal price to the cart.
+         * OOP [Classes & Objects - Overloaded Method #2]: Adds an item at a negotiated
+         * offer deal price to the cart.
          */
         public void addToCart(MarketplaceItem item, int quantity, double negotiatedUnitPrice) {
             addToCartInternal(item, quantity, negotiatedUnitPrice, true);
@@ -1274,6 +1314,7 @@ public class StudentMarketPlace {
                 totalUnits += line.getQuantity();
                 distinctItemIds.add(line.getItem().getId());
                 grossTotal += line.getLineGross();
+                // OOP [Polymorphism - Dynamic Binding]: Invokes overridden subclass discount rule
                 itemBundleDiscount += line.getItemBundleDiscount();
                 offerSavings += line.getOfferSavings();
             }

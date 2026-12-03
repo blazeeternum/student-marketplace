@@ -221,6 +221,7 @@ public class OffersAndNegotiation extends javax.swing.JFrame {
             return;
         }
 
+        // OOP [Classes & Objects & Encapsulation]: Creates Offer domain object evaluated vs private minimumPrice
         Offer created = manager.submitOffer(item, offerAmount, qty);
         refreshOffersTable();
         int lastRow = manager.getOffers().size() - 1;
@@ -260,6 +261,7 @@ public class OffersAndNegotiation extends javax.swing.JFrame {
             }
         }
         try {
+            // OOP [Overloaded Method]: Calls overloaded addToCart(item, qty, dealPrice) via Offer
             Offer accepted = manager.acceptOfferToCart(row);
             refreshOffersTable();
             jTable1.setRowSelectionInterval(row, row);

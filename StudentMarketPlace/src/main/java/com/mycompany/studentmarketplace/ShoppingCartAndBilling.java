@@ -154,6 +154,7 @@ public class ShoppingCartAndBilling extends javax.swing.JFrame {
             return;
         }
 
+        // OOP [Polymorphism - Dynamic Binding & Encapsulation]: Computes BillingBreakdown via subclass rules
         BillingBreakdown b = manager.calculateBilling();
         StringBuilder sb = new StringBuilder();
         sb.append("===== BILLING SUMMARY =====\n");
@@ -163,6 +164,7 @@ public class ShoppingCartAndBilling extends javax.swing.JFrame {
             sb.append(String.format("* %s\n", line.getDisplayName()));
             sb.append(String.format("  %d x RM %.2f = RM %.2f\n",
                     line.getQuantity(), line.getUnitPrice(), line.getLineGross()));
+            // OOP [Polymorphism - Dynamic Binding]: Dispatches to Academic/Electronics/Lifestyle discount
             if (line.getItemBundleDiscount() > 0) {
                 sb.append(String.format("  Bundle Disc: -RM %.2f\n", line.getItemBundleDiscount()));
             }

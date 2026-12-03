@@ -226,6 +226,7 @@ public class CheckoutAndCollection extends javax.swing.JFrame {
         }
 
         try {
+            // OOP [Classes & Objects & Encapsulation]: Produces OrderReceipt & deducts encapsulated item stock
             OrderReceipt receipt = manager.confirmCheckout(
                     buyerName, location, pickupDayText, pickupTime, paymentMethod);
             this.activeReceipt = receipt;

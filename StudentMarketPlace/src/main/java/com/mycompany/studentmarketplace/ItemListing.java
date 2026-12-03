@@ -66,6 +66,7 @@ public class ItemListing extends javax.swing.JFrame {
                 if (row >= 0 && row < listed.size()) {
                     jTable1.setRowSelectionInterval(row, row);
                     MarketplaceItem item = listed.get(row);
+                    // OOP [Overloaded Method & Dynamic Binding]: Shows private minimum price for seller view
                     JOptionPane.showMessageDialog(
                             ItemListing.this,
                             item.formatDetails(true),
@@ -212,10 +213,12 @@ public class ItemListing extends javax.swing.JFrame {
             return;
         }
 
+        // OOP [Polymorphism - Factory]: Creates AcademicItem, ElectronicsItem, or LifestyleItem
         MarketplaceItem listed = manager.listNewItem(sellerName, itemName, category, price, minPrice, qty, description);
         refreshSessionTable();
         clearForm();
 
+        // OOP [Polymorphism - Dynamic Binding]: Calls subclass-overridden getDiscountPolicyLabel()
         JOptionPane.showMessageDialog(
                 this,
                 String.format("Item listed successfully!\nItem ID: %s\nClass: %s\nPolicy: %s",
